@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruda — Ruang Aman Bertumbuh Tanpa Validasi Luar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              cream: '#FAF8F5',
+              ink: '#18181B',
+              muted: '#52525B',
+              lavender: '#A78BFA',
+              mint: '#6EE7B7',
+              peach: '#FDBA74',
+              sky: '#7DD3FC',
+            }
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'shred': 'shredOut 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            'pop': 'popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            shredOut: {
+              '0%': { opacity: '1', transform: 'scale(1) rotate(0deg)', filter: 'blur(0px)' },
+              '40%': { opacity: '0.6', transform: 'scale(0.95) rotate(-1.5deg)', filter: 'blur(2px)' },
+              '100%': { opacity: '0', transform: 'scale(0.8) translateY(16px) rotate(2deg)', filter: 'blur(8px)' },
+            },
+            popIn: {
+              '0%': { opacity: '0', transform: 'scale(0.94) translateY(10px)' },
+              '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #18181B;
+      overflow-x: hidden;
+    }
+
+    /* Mesh Gradient Background */
+    .mesh-bg {
+      background-color: #FAF8F5;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(167, 139, 250, 0.22) 0px, transparent 48%),
+        radial-gradient(at 88% 14%, rgba(110, 231, 183, 0.22) 0px, transparent 45%),
+        radial-gradient(at 80% 78%, rgba(253, 186, 116, 0.22) 0px, transparent 50%),
+        radial-gradient(at 15% 85%, rgba(125, 211, 252, 0.20) 0px, transparent 48%);
+      background-attachment: fixed;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.06);
+    }
+
+    .glass-nav {
+      background: rgba(250, 248, 245, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(24, 24, 27, 0.06);
+    }
+
+    .glass-bottom-nav {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(24, 24, 27, 0.08);
+    }
+
+    /* Hide scrollbar for horizontal pill lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Checkbox Bounce */
+    .check-pop {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+    .check-pop:active {
+      transform: scale(0.88);
+    }
+  </style>
+</head>
+<body class="mesh-bg min-h-screen flex flex-col pb-24 md:pb-12 selection:bg-purple-200 selection:text-zinc-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="glass-nav sticky top-0 z-40 w-full">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <button onclick="switchTab('beranda')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-2xl bg-zinc-900 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-bold text-xl tracking-tight text-zinc-900 block leading-none">Ruda</span>
+          <span class="text-[11px] text-zinc-500 font-medium">ruang aman tanpa validasi</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/60 p-1.5 rounded-full border border-zinc-200/70" aria-label="Menu Utama">
+        <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Beranda</button>
+        <button data-tab="pola" onclick="switchTab('pola')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
+          Cek Pola Diri
+          <span id="nav-badge-pola" class="hidden w-2 h-2 rounded-full bg-purple-500"></span>
+        </button>
+        <button data-tab="reframe" onclick="switchTab('reframe')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Ubah Pola Pikir</button>
+        <button data-tab="jurnal" onclick="switchTab('jurnal')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Jurnal Pribadi</button>
+        <button data-tab="tantangan" onclick="switchTab('tantangan')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Tantangan 7 Hari</button>
+        <button data-tab="tips" onclick="switchTab('tips')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all">Tips Kamu</button>
+        <button data-tab="ulasan" onclick="switchTab('ulasan')" class="nav-pill px-4 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>Ulasan</span>
+          <span id="nav-badge-ulasan" class="text-[11px] px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-800 font-bold">4</span>
+        </button>
+      </nav>
+
+      <!-- Subtle Quick Demo / Reset Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="loadDemoData()" title="Isi contoh data otomatis untuk mencoba keterhubungan semua fitur" class="text-xs font-medium px-3 py-1.5 rounded-full bg-purple-100/80 hover:bg-purple-200/80 text-purple-900 border border-purple-200 transition-colors flex items-center gap-1.5">
+          <span>✨</span>
+          <span>Demo Data</span>
+        </button>
+        <button onclick="openResetModal()" title="Hapus semua data lokal" class="p-2 rounded-full text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/50 transition-colors" aria-label="Reset Data">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+
+    <!-- ==================== 1. BERANDA (HOME) ==================== -->
+    <section id="tab-beranda" class="tab-section space-y-8 animate-pop">
+      <!-- Hero Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -top-20 -right-20 w-64 h-64 bg-purple-300/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-emerald-300/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-zinc-200/80 text-xs font-semibold text-zinc-700 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="beranda-status-pill">100% Tersimpan Lokal di Browsermu • Privat</span>
+          </div>
+
+          <h1 id="beranda-greeting" class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 leading-[1.15]">
+            Tarik napas sebentar.<br />Kamu nggak harus selalu berlari.
+          </h1>
+
+          <p id="beranda-subtext" class="text-base sm:text-lg text-zinc-600 leading-relaxed">
+            <strong>Ruda</strong> adalah tempat aman buat merapikan isi kepala, mengenali pola pikir, dan merayakan langkah kecil—tanpa angka skor, tanpa likes, dan tanpa perlu membuktikan apa pun ke siapa pun.
+          </p>
+
+          <!-- Dynamic Archetype Banner if Quiz Completed -->
+          <div id="beranda-archetype-banner" class="hidden pt-2">
+            <div class="p-4 rounded-2xl bg-zinc-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Pola Diri Terdeteksi</span>
+                <p id="beranda-archetype-title" class="font-display font-bold text-lg">The Over-Analyzer</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="switchTab('reframe')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition-colors">
+                  Ubah Pikiran Lama →
+                </button>
+                <button onclick="switchTab('tips')" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-zinc-950 hover:bg-emerald-300 text-xs font-semibold transition-colors">
+                  Lihat Tips Sesuai Polamu
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pertanyaan Pembuka Interaktif -->
+        <div class="relative z-10 mt-8 pt-7 border-t border-zinc-200/70">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="font-display font-semibold text-base sm:text-lg text-zinc-900">
+              Apa yang paling terasa berat di kepalamu hari ini?
+            </h2>
+            <span class="text-xs text-zinc-500">Pilih satu untuk menyesuaikan ruang ini</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="mood-selector">
+            <button onclick="selectMood('burnout')" data-mood="burnout" class="mood-btn text-left p-4 rounded-2xl bg-white/80 hover:bg-white border border-zinc-200/80 transition-all group">
+              <div class="text-2xl mb-2">🪫</div>
+              <div class="font-semibold text-sm text-zinc-900 group-hover:text-purple-700">Lagi burnout</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Energi habis tapi merasa bersalah kalau istirahat</div>
+            </button>
+
+            <button onclick="selectMood('overthinking')" data-mood="overthinking" class="mood-btn text-left p-4 rounded-2xl bg-white/80 hover:bg-white border border-zinc-200/80 transition-all group">
+              <div class="text-2xl mb-2">🌀</div>
+              <div class="font-semibold text-sm text-zinc-900 group-hover:text-purple-700">Overthinking masa depan</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Kepala penuh skenario "gimana kalau gagal?"</div>
+            </button>
+
+            <button onclick="selectMood('tertinggal')" data-mood="tertinggal" class="mood-btn text-left p-4 rounded-2xl bg-white/80 hover:bg-white border border-zinc-200/80 transition-all group">
+              <div class="text-2xl mb-2">🏃‍♂️</div>
+              <div class="font-semibold text-sm text-zinc-900 group-hover:text-purple-700">Merasa tertinggal</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Lihat pencapaian orang lain di medsos bikin ciut</div>
+            </button>
+
+            <button onclick="selectMood('arah')" data-mood="arah" class="mood-btn text-left p-4 rounded-2xl bg-white/80 hover:bg-white border border-zinc-200/80 transition-all group">
+              <div class="text-2xl mb-2">🧭</div>
+              <div class="font-semibold text-sm text-zinc-900 group-hover:text-purple-700">Lagi butuh arah</div>
+              <div class="text-xs text-zinc-500 mt-0.5">Bingung mulai dari langkah kecil yang mana</div>
+            </button>
+          </div>
+
+          <!-- Personalized Mood Response Box -->
+          <div id="mood-response-box" class="hidden mt-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-50/90 via-white/90 to-emerald-50/90 border border-purple-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop">
+            <div class="space-y-1">
+              <span id="mood-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">Validasi Perasaanmu</span>
+              <p id="mood-message" class="text-sm sm:text-base text-zinc-800 font-medium"></p>
+            </div>
+            <button id="mood-cta-btn" onclick="switchTab('pola')" class="shrink-0 px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm">
+              Lanjut ke Langkah Berikutnya →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Ecosystem Overview Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <button onclick="switchTab('pola')" class="glass-card rounded-2xl p-5 text-left hover:translate-y-[-2px] transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg">🪞</span>
+            <span id="home-card-pola-status" class="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full">Belum dicek</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-zinc-900 group-hover:text-purple-700">1. Kenali Pola Dirimu</h3>
+          <p class="text-xs text-zinc-600 mt-1">9 pertanyaan ringan tanpa label baik/buruk untuk memetakan cara pikirmu.</p>
+        </button>
+
+        <button onclick="switchTab('reframe')" class="glass-card rounded-2xl p-5 text-left hover:translate-y-[-2px] transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">🪄</span>
+            <span id="home-card-reframe-status" class="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full">0 perspektif</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-zinc-900 group-hover:text-amber-700">2. Ubah Pola Pikir</h3>
+          <p class="text-xs text-zinc-600 mt-1">Hancurkan pikiran lama yang menekan dan ganti dengan kalimat yang lebih welas asih.</p>
+        </button>
+
+        <button onclick="switchTab('tantangan')" class="glass-card rounded-2xl p-5 text-left hover:translate-y-[-2px] transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">🌱</span>
+            <span id="home-card-quest-status" class="text-xs font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full">0/7 hari</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-zinc-900 group-hover:text-emerald-700">3. Tantangan 7 Hari</h3>
+          <p class="text-xs text-zinc-600 mt-1">Satu aksi mikro membumi setiap hari yang menyesuaikan kebutuhan mentalmu.</p>
+        </button>
+      </div>
+
+      <!-- Video Edukasi Interaktif -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Jeda Edukasi • Channel YouTube Ruda</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-zinc-900 mt-1">
+              Kenapa Otak Kita Suka Membandingkan Diri & Overthinking?
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchVideo(0)" id="vid-btn-0" class="vid-switch-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all">Ep 1. Jebakan Perbandingan</button>
+            <button onclick="switchVideo(1)" id="vid-btn-1" class="vid-switch-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all">Ep 2. Seni Istirahat Tanpa Rasa Bersalah</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- YouTube Channel Direct Link & Interactive Preview Card -->
+          <div class="lg:col-span-7 space-y-3">
+            <a
+              href="https://www.youtube.com/channel/UC0Lnxn8ZTWhBDOTLXXxnIWA"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group block relative w-full aspect-video rounded-2xl overflow-hidden bg-gradient-to-br from-zinc-900 via-zinc-800 to-purple-950 shadow-md border border-zinc-200/60 p-6 sm:p-8 flex flex-col justify-between text-white transition-transform hover:scale-[1.01]"
+            >
+              <div class="absolute -top-16 -right-16 w-56 h-56 bg-rose-500/25 rounded-full blur-3xl pointer-events-none group-hover:bg-rose-500/35 transition-colors"></div>
+              <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-purple-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+              <div class="relative z-10 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-rose-300 border border-white/15">
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                  YouTube Channel Resmi
+                </span>
+                <span class="text-xs text-zinc-300 group-hover:text-white transition-colors">Buka di tab baru ↗</span>
+              </div>
+
+              <div class="relative z-10 my-auto py-3 flex flex-col items-center text-center space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-rose-600 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-950/50 group-hover:scale-110 transition-all">
+                  <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </div>
+                <div class="space-y-1 max-w-md">
+                  <h3 id="edu-video-card-title" class="font-display font-bold text-lg sm:text-xl text-white leading-snug">
+                    Ep 1. Jebakan Perbandingan & Empati pada Diri
+                  </h3>
+                  <p id="edu-video-card-desc" class="text-xs sm:text-sm text-zinc-300">
+                    Tonton pembahasan lengkap seputar kesehatan mental, overthinking, dan bertumbuh pelan di channel YouTube kami.
+                  </p>
+                </div>
+              </div>
+
+              <div class="relative z-10 flex items-center justify-between pt-3 border-t border-white/10 text-xs">
+                <span class="text-zinc-300 truncate max-w-[65%]">youtube.com/channel/UC0Lnxn8ZTWhBDOTLXXxnIWA</span>
+                <span class="px-3 py-1.5 rounded-xl bg-white text-zinc-950 font-bold group-hover:bg-emerald-300 transition-colors">
+                  Tonton di YouTube →
+                </span>
+              </div>
+            </a>
+
+            <div id="edu-video-caption" class="text-xs text-zinc-500 flex flex-wrap items-center justify-between gap-2">
+              <span>Channel Edukasi Ruda • Klik kartu di atas untuk langsung menuju YouTube</span>
+              <a
+                href="https://www.youtube.com/channel/UC0Lnxn8ZTWhBDOTLXXxnIWA"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-rose-600 hover:text-rose-700 font-semibold underline underline-offset-2"
+              >
+                Kunjungi Channel YouTube ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive Reflection Takeaways -->
+          <div class="lg:col-span-5 bg-white/75 rounded-2xl p-5 border border-zinc-200/80 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-800">Poin Refleksi Video</span>
+                <span id="takeaway-counter" class="text-xs font-semibold text-emerald-700">0/3 dicentang</span>
+              </div>
+              <p class="text-xs text-zinc-500">Centang poin yang paling relate dengan kondisimu saat ini:</p>
+              <div id="video-takeaways-list" class="space-y-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <button onclick="sendTakeawayToJournal()" class="w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
+              <span>✍️</span>
+              <span>Simpan Poin Terpilih ke Jurnal Pribadi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Suara Teman Ruda (Terhubung ke Tab Ulasan) -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Suara Komunitas • Ruang Bertumbuh Bersama</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-zinc-900 mt-1">
+              Kata Teman-Teman yang Sudah Singgah di Ruda
+            </h2>
+          </div>
+          <button onclick="switchTab('ulasan')" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-all flex items-center gap-1.5">
+            <span>💬</span>
+            <span>Tulis Ulasan & Saran (<span id="home-review-count">4</span>)</span>
+          </button>
+        </div>
+
+        <div id="home-reviews-preview" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CEK POLA DIRI (SELF-PATTERN CHECK) ==================== -->
+    <section id="tab-pola" class="tab-section hidden space-y-6 animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Pemetaan Pola Pikir • Non-Judgmental</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 mt-1">Cek Pola Dirimu Saat Ini</h2>
+            <p class="text-sm text-zinc-600 mt-1">Nggak ada nilai bagus atau jelek di sini. Hanya cermin lembut untuk melihat bagaimana pikiranmu melindungi dirimu akhir-akhir ini.</p>
+          </div>
+          <div id="quiz-progress-badge" class="shrink-0 px-4 py-2 rounded-2xl bg-white/90 border border-zinc-200 text-xs font-bold text-zinc-800">
+            Pertanyaan <span id="quiz-current-num">1</span> dari 9
+          </div>
+        </div>
+
+        <!-- Quiz Interactive Container -->
+        <div id="quiz-active-view" class="pt-6 space-y-6">
+          <!-- Progress Bar -->
+          <div class="w-full h-2 bg-zinc-200/80 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-sky-400 to-emerald-400 transition-all duration-300 rounded-full" style="width: 11%"></div>
+          </div>
+
+          <div class="space-y-4">
+            <span id="quiz-category-tag" class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-purple-100 text-purple-800">Situasi Sehari-hari</span>
+            <h3 id="quiz-question-text" class="font-display text-xl sm:text-2xl font-bold text-zinc-900 leading-snug">
+              Memuat pertanyaan...
+            </h3>
+
+            <div id="quiz-options-container" class="grid grid-cols-1 gap-3 pt-2">
+              <!-- Options populated by JS -->
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-zinc-200/60">
+            <button id="quiz-prev-btn" onclick="prevQuestion()" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-200/50 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+              ← Sebelumnya
+            </button>
+            <span class="text-xs text-zinc-400">Pilih jawaban yang paling jujur terasa</span>
+          </div>
+        </div>
+
+        <!-- Quiz Result Container (Hidden until completed) -->
+        <div id="quiz-result-view" class="hidden pt-6 space-y-6 animate-pop">
+          <div class="rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 text-white p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-semibold">
+                  <span>✨</span>
+                  <span>Peta Arketipe Polamu</span>
+                </div>
+                <h3 id="result-archetype-name" class="font-display text-2xl sm:text-4xl font-bold tracking-tight">The Over-Analyzer</h3>
+                <p id="result-archetype-tagline" class="text-purple-200 font-medium text-sm sm:text-base"></p>
+                <p id="result-archetype-desc" class="text-zinc-300 text-sm leading-relaxed"></p>
+
+                <div class="pt-2 flex flex-wrap gap-2">
+                  <span class="text-xs px-3 py-1.5 rounded-xl bg-white/10 text-zinc-200" id="result-superpower">Kekuatan Tersembunyi: Teliti & Peduli</span>
+                </div>
+              </div>
+
+              <!-- Visual Pattern Bars (No Good/Bad Score, Just Tendency Map) -->
+              <div class="lg:col-span-5 bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 space-y-3.5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-zinc-300">Peta Kecenderungan Energimu</div>
+                <div id="result-pattern-bars" class="space-y-3">
+                  <!-- Populated by JS -->
+                </div>
+                <p class="text-[11px] text-zinc-400 pt-1">Bukan skor kelulusan—ini hanya distribusi ke mana energimu paling banyak mengalir saat ini.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cross-Feature Integration Box -->
+          <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Terhubung Otomatis ke Fitur Lain</div>
+              <p class="text-sm text-zinc-800">
+                Kami sudah menyiapkan <strong>3 kartu pikiran lama khas polamu</strong> di studio <em>Ubah Pola Pikir</em> dan menyesuaikan <em>Tantangan 7 Hari</em> serta <em>Tips Sesuai Kamu</em>.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button onclick="switchTab('reframe')" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors">
+                Buka Ubah Pola Pikir →
+              </button>
+              <button onclick="retakeQuiz()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-700 border border-zinc-200 text-xs font-semibold transition-colors">
+                Ulangi Cek Pola
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. UBAH POLA PIKIR (REFRAMING STUDIO) ==================== -->
+    <section id="tab-reframe" class="tab-section hidden space-y-6 animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Reframing Studio • Cognitive Shift</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 mt-1">Ubah Pikiran Lama Jadi Perspektif Baru</h2>
+          <p class="text-sm text-zinc-600 mt-1">Pikiran otomatis sering terdengar seperti fakta, padahal cuma kebiasaan lama. Hancurkan kalimat yang menyudutkan dirimu dan ganti dengan kalimat yang lebih adil.</p>
+        </div>
+
+        <!-- Suggested Old Thoughts from Quiz Archetype -->
+        <div id="reframe-suggestions-box" class="bg-purple-50/80 border border-purple-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+              <span>🪞</span>
+              <span id="reframe-suggestion-title">Rekomendasi Pikiran Otomatis untuk Diubah:</span>
+            </span>
+            <span class="text-[11px] text-purple-700">Klik untuk muat ke studio</span>
+          </div>
+          <div id="reframe-chips" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Interactive Reframing Machine -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+          <!-- Left: Pikiran Lama (To Shred) -->
+          <div id="old-thought-card" class="rounded-2xl bg-rose-50/75 border border-rose-200/90 p-5 flex flex-col justify-between space-y-4 transition-all">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-700">1. Pikiran Lama (Yang Menekan)</span>
+                <span class="text-xs text-rose-500">Fixed / Anxious</span>
+              </div>
+              <textarea
+                id="old-thought-input"
+                rows="3"
+                placeholder="Contoh: Kalau aku nggak produktif hari ini, berarti aku pemalas dan bakal ketinggalan dari teman-temanku..."
+                class="w-full rounded-xl bg-white/90 border border-rose-200 p-3.5 text-sm text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-rose-300 resize-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="suggestReframeHelper()" type="button" class="text-xs font-semibold text-rose-800 hover:underline">
+                ✨ Bantu buatkan kalimat barunya
+              </button>
+              <button onclick="shredAndTransform()" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                <span>✂️</span>
+                <span>Hancurkan & Ubah</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Pikiran Baru (Compassionate Growth) -->
+          <div id="new-thought-card" class="rounded-2xl bg-emerald-50/80 border border-emerald-200/90 p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">2. Pikiran Baru (Lebih Welas Asih)</span>
+                <span class="text-xs text-emerald-600">Grounded & Fair</span>
+              </div>
+              <textarea
+                id="new-thought-input"
+                rows="3"
+                placeholder="Contoh: Istirahat adalah bagian dari proses bertumbuh. Ritme setiap orang berbeda dan aku tetap berharga meski sedang melambat."
+                class="w-full rounded-xl bg-white/90 border border-emerald-200 p-3.5 text-sm text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 resize-none"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end">
+              <button onclick="saveReframeCard()" type="button" class="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                <span>🌱</span>
+                <span>Simpan ke Koleksi Perspektif</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Reframed Perspectives Collection -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display font-bold text-lg text-zinc-900">Koleksi Perspektif Barumu</h3>
+          <span id="reframe-count-label" class="text-xs font-semibold text-zinc-500">0 kartu tersimpan</span>
+        </div>
+        <div id="reframe-collection-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. JURNAL PRIBADI (SAFE SPACE JOURNAL) ==================== -->
+    <section id="tab-jurnal" class="tab-section hidden space-y-6 animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <!-- Privacy & Anti-Validation Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-zinc-900 text-white">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">🔒</div>
+            <div>
+              <div class="font-display font-bold text-sm sm:text-base">100% Ruang Pribadi — Tanpa Like, Tanpa Share</div>
+              <div class="text-xs text-zinc-300">Tidak ada tombol bagikan ke media sosial. Kemenangan kecilmu tidak butuh tepuk tangan publik untuk jadi valid.</div>
+            </div>
+          </div>
+          <span class="self-start sm:self-center text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 shrink-0">
+            Offline & Privat
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">3 Hal yang Kamu Banggakan Hari Ini</h2>
+            <p class="text-sm text-zinc-600 mt-1">Nggak harus pencapaian besar. Berhasil bangun tidur, minum air putih, atau berani bilang "tidak" juga layak dirayakan.</p>
+          </div>
+          <button onclick="rotateJournalPrompts()" type="button" class="self-start text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-zinc-200 text-zinc-700 transition-colors">
+            🎲 Ganti Ide Pemantik
+          </button>
+        </div>
+
+        <!-- 3 Pride Inputs -->
+        <form onsubmit="saveJournalEntry(event)" class="space-y-4">
+          <div class="space-y-3">
+            <div class="bg-white/80 rounded-2xl p-4 border border-zinc-200/80 space-y-1.5">
+              <label for="pride-1" class="text-xs font-bold text-purple-800 flex items-center justify-between">
+                <span>Hal Pertama yang Dibanggakan</span>
+                <span id="prompt-hint-1" class="font-normal text-zinc-500">Pemantik: Hal kecil apa yang berhasil kamu selesaikan hari ini?</span>
+              </label>
+              <input id="pride-1" type="text" required placeholder="Tulis dengan jujur untuk dirimu sendiri..." class="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none" />
+            </div>
+
+            <div class="bg-white/80 rounded-2xl p-4 border border-zinc-200/80 space-y-1.5">
+              <label for="pride-2" class="text-xs font-bold text-emerald-800 flex items-center justify-between">
+                <span>Hal Kedua yang Dibanggakan</span>
+                <span id="prompt-hint-2" class="font-normal text-zinc-500">Pemantik: Bagaimana caramu menjaga dirimu hari ini?</span>
+              </label>
+              <input id="pride-2" type="text" required placeholder="Misalnya: Aku memilih tidur lebih cepat daripada scroll..." class="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none" />
+            </div>
+
+            <div class="bg-white/80 rounded-2xl p-4 border border-zinc-200/80 space-y-1.5">
+              <label for="pride-3" class="text-xs font-bold text-amber-800 flex items-center justify-between">
+                <span>Hal Ketiga yang Dibanggakan</span>
+                <span id="prompt-hint-3" class="font-normal text-zinc-500">Pemantik: Sikap baik apa yang kamu tunjukkan hari ini?</span>
+              </label>
+              <input id="pride-3" type="text" required placeholder="Misalnya: Aku tetap sabar meski rencana hari ini berantakan..." class="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span id="journal-today-date" class="text-xs font-medium text-zinc-500"></span>
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold shadow-sm transition-all">
+              Simpan ke Arsip Pribadi
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Private Journal Archive (Strictly NO share, NO like buttons) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-display font-bold text-lg text-zinc-900">Arsip Apresiasi Dirimu</h3>
+          <span id="journal-archive-count" class="text-xs font-semibold text-zinc-500">0 catatan pribadi</span>
+        </div>
+        <div id="journal-archive-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. TANTANGAN 7 HARI (7-DAY MICRO-HABIT QUEST) ==================== -->
+    <section id="tab-tantangan" class="tab-section hidden space-y-6 animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">7-Day Micro-Habit Quest</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 mt-1">Tantangan 7 Hari Langkah Kecil</h2>
+            <p id="quest-subtitle" class="text-sm text-zinc-600 mt-1">Satu tugas mikro yang ringan per hari. Nggak perlu sempurna—kalau terlewat satu hari, lanjutkan saja dari titikmu sekarang.</p>
+          </div>
+
+          <div class="bg-white/90 border border-zinc-200 rounded-2xl p-4 min-w-[170px] text-center">
+            <div class="font-display text-2xl font-bold text-zinc-900"><span id="quest-done-count">0</span> / 7</div>
+            <div class="text-xs text-zinc-500 font-medium">Hari Terlewati</div>
+            <div class="w-full h-2 bg-zinc-200 rounded-full mt-2 overflow-hidden">
+              <div id="quest-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personalized Quest Badge if Archetype exists -->
+        <div id="quest-personal-banner" class="hidden p-3.5 rounded-2xl bg-purple-50 border border-purple-200/80 text-xs text-purple-900 flex items-center gap-2">
+          <span>🎯</span>
+          <span id="quest-personal-text">Misi harian ini sudah disesuaikan dengan pola pikirmu.</span>
+        </div>
+
+        <!-- 7 Days Checklist Grid -->
+        <div id="quest-days-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. TIPS SESUAI KAMU (PERSONALIZED PLAYBOOK) ==================== -->
+    <section id="tab-tips" class="tab-section hidden space-y-6 animate-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Personalized Playbook</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900 mt-1">Tips Praktis Sesuai Peranmu</h2>
+            <p class="text-sm text-zinc-600 mt-1">Pilih kesibukan utamamu saat ini untuk melihat strategi menjaga kewarasan mental yang realistis.</p>
+          </div>
+
+          <!-- Persona Filter Tabs -->
+          <div class="flex flex-wrap gap-2 bg-white/80 p-1.5 rounded-2xl border border-zinc-200/80">
+            <button onclick="selectPersona('mahasiswa')" data-persona="mahasiswa" class="persona-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">🎓 Mahasiswa</button>
+            <button onclick="selectPersona('creator')" data-persona="creator" class="persona-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">🎬 Content Creator</button>
+            <button onclick="selectPersona('pekerja')" data-persona="pekerja" class="persona-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">💼 Pekerja Muda</button>
+          </div>
+        </div>
+
+        <!-- Archetype Alignment Banner -->
+        <div id="tips-archetype-notice" class="p-4 rounded-2xl bg-gradient-to-r from-purple-100/80 via-sky-50/80 to-emerald-100/80 border border-purple-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div id="tips-notice-badge" class="text-xs font-bold text-purple-900">💡 Tips Umum Terkurasi</div>
+            <p id="tips-notice-desc" class="text-xs sm:text-sm text-zinc-700">Isi "Cek Pola Diri" agar sistem menyoroti tips yang paling cocok dengan jebakan pikirmu.</p>
+          </div>
+          <button id="tips-goto-quiz-btn" onclick="switchTab('pola')" class="shrink-0 px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition-colors">
+            Cek Pola Diri →
+          </button>
+        </div>
+
+        <!-- Tips Cards Grid -->
+        <div id="tips-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. ULASAN & MASUKAN PENGGUNA ==================== -->
+    <section id="tab-ulasan" class="tab-section hidden space-y-6 animate-pop">
+      <!-- Header & Summary Stats -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-zinc-200/70">
+          <div class="space-y-1 max-w-xl">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Kolom Komentar & Aspirasi • Suaramu Berarti</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Ulasan & Masukan untuk Ruda</h2>
+            <p class="text-sm text-zinc-600">Ceritakan pengalamanmu memakai Ruda atau tulis ide fitur baru yang kamu harapkan supaya ruang aman ini makin relevan buat kita semua.</p>
+          </div>
+
+          <!-- Stats Pill Box -->
+          <div class="grid grid-cols-2 gap-3 shrink-0">
+            <div class="bg-white/90 border border-zinc-200/90 rounded-2xl px-4 py-3 text-center">
+              <div id="reviews-total-stat" class="font-display text-2xl font-bold text-zinc-900">4</div>
+              <div class="text-[11px] font-medium text-zinc-500">Total Ulasan</div>
+            </div>
+            <div class="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl px-4 py-3 text-center">
+              <div id="reviews-avg-stat" class="font-display text-2xl font-bold text-emerald-800">4.9 ★</div>
+              <div class="text-[11px] font-medium text-emerald-700">Rasa Nyaman</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Review Submission Form -->
+        <form onsubmit="submitUserReview(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Nama / Inisial -->
+            <div class="bg-white/85 rounded-2xl p-3.5 border border-zinc-200/80 space-y-1">
+              <label for="review-name" class="text-[11px] font-bold uppercase tracking-wider text-zinc-600 block">Nama / Inisial (Opsional)</label>
+              <input id="review-name" type="text" maxlength="32" placeholder="Contoh: Naya / Anonim" class="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none" />
+            </div>
+
+            <!-- Peran -->
+            <div class="bg-white/85 rounded-2xl p-3.5 border border-zinc-200/80 space-y-1">
+              <label for="review-role" class="text-[11px] font-bold uppercase tracking-wider text-zinc-600 block">Peran Saat Ini</label>
+              <select id="review-role" class="w-full bg-transparent text-sm font-medium text-zinc-900 focus:outline-none cursor-pointer">
+                <option value="Mahasiswa">🎓 Mahasiswa</option>
+                <option value="Content Creator">🎬 Content Creator</option>
+                <option value="Pekerja Muda">💼 Pekerja Muda</option>
+                <option value="Lainnya">🌿 Lainnya</option>
+              </select>
+            </div>
+
+            <!-- Kategori Masukan -->
+            <div class="bg-white/85 rounded-2xl p-3.5 border border-zinc-200/80 space-y-1">
+              <label for="review-category" class="text-[11px] font-bold uppercase tracking-wider text-zinc-600 block">Kategori Masukan</label>
+              <select id="review-category" class="w-full bg-transparent text-sm font-medium text-zinc-900 focus:outline-none cursor-pointer">
+                <option value="Pengalaman Fitur">✨ Pengalaman Fitur</option>
+                <option value="Ide Fitur Baru">💡 Ide Fitur Baru</option>
+                <option value="Cerita Perubahan">🌱 Cerita Perubahan</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mood / Comfort Rating Selector -->
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-zinc-800 block">Bagaimana perasaanmu setelah mencoba Ruda?</label>
+            <div class="flex flex-wrap gap-2" id="review-rating-selector">
+              <button type="button" onclick="selectReviewRating(5, 'Membantu Banget')" data-rating="5" class="rating-choice-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white border border-zinc-900 transition-all">
+                ★★★★★ Membantu Banget
+              </button>
+              <button type="button" onclick="selectReviewRating(5, 'Bikin Tenang')" data-rating="5-calm" class="rating-choice-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/85 text-zinc-700 border border-zinc-200 hover:bg-white transition-all">
+                🌿 Bikin Tenang
+              </button>
+              <button type="button" onclick="selectReviewRating(4, 'Seru Dipakai')" data-rating="4" class="rating-choice-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/85 text-zinc-700 border border-zinc-200 hover:bg-white transition-all">
+                ✨ Seru Dipakai
+              </button>
+              <button type="button" onclick="selectReviewRating(4, 'Butuh Fitur Tambahan')" data-rating="4-idea" class="rating-choice-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/85 text-zinc-700 border border-zinc-200 hover:bg-white transition-all">
+                🛠️ Butuh Fitur Tambahan
+              </button>
+            </div>
+          </div>
+
+          <!-- Comment Textarea -->
+          <div class="bg-white/90 rounded-2xl p-4 border border-zinc-200/90 space-y-1.5">
+            <label for="review-text" class="text-xs font-bold text-zinc-800 flex items-center justify-between">
+              <span>Tulis Ulasan atau Saran Pengembanganmu</span>
+              <span class="text-[11px] font-normal text-zinc-400">Tersimpan otomatis di browsermu</span>
+            </label>
+            <textarea
+              id="review-text"
+              rows="3"
+              required
+              placeholder="Contoh: Fitur Ubah Pola Pikir ngebantu banget pas lagi overthinking tugas akhir! Kalau ke depannya ada fitur pengingat napas 1 menit dengan audio hujan kayaknya bakal makin keren..."
+              class="w-full bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs text-zinc-500">Setiap masukan membantu Ruda tumbuh jadi ruang aman yang lebih baik.</span>
+            <button type="submit" class="px-6 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+              <span>📩</span>
+              <span>Kirim Ulasan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter Pills & Reviews Feed -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+          <h3 class="font-display font-bold text-lg text-zinc-900">Daftar Komentar Pengguna</h3>
+          <div class="flex flex-wrap gap-1.5" id="review-filter-pills">
+            <button onclick="setReviewFilter('Semua')" data-filter="Semua" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all">Semua</button>
+            <button onclick="setReviewFilter('Pengalaman Fitur')" data-filter="Pengalaman Fitur" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all">✨ Pengalaman Fitur</button>
+            <button onclick="setReviewFilter('Ide Fitur Baru')" data-filter="Ide Fitur Baru" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all">💡 Ide Fitur Baru</button>
+            <button onclick="setReviewFilter('Cerita Perubahan')" data-filter="Cerita Perubahan" class="rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all">🌱 Cerita Perubahan</button>
+          </div>
+        </div>
+
+        <div id="reviews-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="glass-bottom-nav fixed bottom-0 left-0 right-0 z-40 md:hidden px-1.5 py-2" aria-label="Navigasi Bawah">
+    <div class="grid grid-cols-7 gap-0.5 max-w-lg mx-auto">
+      <button data-tab="beranda" onclick="switchTab('beranda')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors">
+        <span class="text-sm mb-0.5">🏡</span>
+        <span>Beranda</span>
+      </button>
+      <button data-tab="pola" onclick="switchTab('pola')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors relative">
+        <span class="text-sm mb-0.5">🪞</span>
+        <span>Pola</span>
+      </button>
+      <button data-tab="reframe" onclick="switchTab('reframe')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors">
+        <span class="text-sm mb-0.5">🪄</span>
+        <span>Pikir</span>
+      </button>
+      <button data-tab="jurnal" onclick="switchTab('jurnal')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors">
+        <span class="text-sm mb-0.5">🔒</span>
+        <span>Jurnal</span>
+      </button>
+      <button data-tab="tantangan" onclick="switchTab('tantangan')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors">
+        <span class="text-sm mb-0.5">🌱</span>
+        <span>7 Hari</span>
+      </button>
+      <button data-tab="tips" onclick="switchTab('tips')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors">
+        <span class="text-sm mb-0.5">💡</span>
+        <span>Tips</span>
+      </button>
+      <button data-tab="ulasan" onclick="switchTab('ulasan')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[9px] font-semibold transition-colors">
+        <span class="text-sm mb-0.5">💬</span>
+        <span>Ulasan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Reset Confirmation Modal (Custom Modal, Never alert/confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-zinc-200 space-y-4 animate-pop">
+      <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">🧹</div>
+      <div class="space-y-1">
+        <h3 class="font-display font-bold text-lg text-zinc-900">Bersihkan Semua Data Lokal?</h3>
+        <p class="text-xs text-zinc-600 leading-relaxed">Semua hasil cek pola, koleksi perspektif baru, jurnal pribadi, dan progres 7 hari di browser ini akan dihapus.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100">Batal</button>
+        <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Ya, Bersihkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & DATA DEFINITIONS ====================
+    const STORAGE_KEY = 'ruda_state_v1';
+    const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/channel/UC0Lnxn8ZTWhBDOTLXXxnIWA';
+
+    const SEED_REVIEWS = [
+      {
+        id: 'seed-1',
+        name: 'Alya R.',
+        role: 'Mahasiswa',
+        category: 'Pengalaman Fitur',
+        rating: 5,
+        moodLabel: 'Bikin Tenang',
+        text: 'Suka banget sama Jurnal Pribadi yang nggak ada tombol like atau share-nya. Rasanya beneran aman buat nulis hal kecil yang aku banggain hari ini tanpa takut dibanding-bandingin.',
+        date: '2 hari lalu',
+        isUserOwned: false
+      },
+      {
+        id: 'seed-2',
+        name: 'Raka Pratama',
+        role: 'Content Creator',
+        category: 'Ide Fitur Baru',
+        rating: 5,
+        moodLabel: 'Membantu Banget',
+        text: 'Fitur Ubah Pola Pikir animasinya satisfying pas ngancurin pikiran lama soal algoritma! Saran pengembangan: boleh banget ditambahin mode gelap (dark mode) buat diakses malam hari sebelum tidur.',
+        date: '3 hari lalu',
+        isUserOwned: false
+      },
+      {
+        id: 'seed-3',
+        name: 'Dina K.',
+        role: 'Pekerja Muda',
+        category: 'Cerita Perubahan',
+        rating: 5,
+        moodLabel: 'Membantu Banget',
+        text: 'Pas ikut Cek Pola Diri ternyata aku tipe The Quiet Sprinter. Baru sadar selama ini sering ngerasa bersalah tiap istirahat sepulang kerja. Tantangan 7 Harinya pelan-pelan ngebantu aku pasang batasan.',
+        date: '5 hari lalu',
+        isUserOwned: false
+      },
+      {
+        id: 'seed-4',
+        name: 'Anonim',
+        role: 'Mahasiswa',
+        category: 'Ide Fitur Baru',
+        rating: 4,
+        moodLabel: 'Seru Dipakai',
+        text: 'Desainnya adem banget di mata dan nggak kerasa menggurui. Kalau ke depannya ada fitur timer napas 1 menit dengan suara hujan atau lo-fi pelan di Beranda pasti makin betah.',
+        date: '1 minggu lalu',
+        isUserOwned: false
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      activeTab: 'beranda',
+      mood: null,
+      videoIndex: 0,
+      videoTakeaways: { 0: [], 1: [] },
+      quizAnswers: {}, // { qIndex: archetypeKey }
+      quizStep: 0,
+      archetype: null, // 'overanalyzer' | 'comparer' | 'pleaser' | 'sprinter'
+      patternScores: null,
+      reframes: [], // { id, oldText, newText, date }
+      journals: [], // { id, date, items: [str, str, str] }
+      questCompleted: [], // array of day numbers 1..7
+      selectedPersona: 'mahasiswa',
+      reviews: SEED_REVIEWS,
+      reviewFilter: 'Semua'
+    };
+
+    let state = loadState();
+    let selectedReviewRating = 5;
+    let selectedReviewMoodLabel = 'Membantu Banget';
+
+    const MOOD_CONTENT = {
+      burnout: {
+        badge: 'Energi Sedang Menipis',
+        message: 'Kamu bukan mesin. Mengizinkan diri berhenti sejenak hari ini adalah cara paling bijak agar bisa melangkah lagi besok.',
+        cta: 'Cek Pola Energimu →',
+        targetTab: 'pola'
+      },
+      overthinking: {
+        badge: 'Kepala Penuh Skenario',
+        message: 'Tidak semua pikiran di kepalamu harus dipercaya atau diselesaikan detik ini juga. Mari uraikan satu per satu.',
+        cta: 'Ubah Pikiran Lama →',
+        targetTab: 'reframe'
+      },
+      tertinggal: {
+        badge: 'Jebakan Timeline Orang Lain',
+        message: 'Setiap orang punya zona waktu bertumbuh yang berbeda. Kamu tidak terlambat—kamu hanya sedang berada di jalurmu sendiri.',
+        cta: 'Catat 3 Kemenangan Kecil →',
+        targetTab: 'jurnal'
+      },
+      arah: {
+        badge: 'Mencari Langkah Pertama',
+        message: 'Tidak perlu melihat seluruh tangga untuk mulai melangkah. Satu aksi mikro hari ini sudah lebih dari cukup.',
+        cta: 'Mulai Tantangan 7 Hari →',
+        targetTab: 'tantangan'
+      }
+    };
+
+    const VIDEO_EPISODES = [
+      {
+        title: 'Ep 1. Jebakan Perbandingan & Empati pada Diri',
+        desc: 'Tonton pembahasan lengkap seputar kesehatan mental, overthinking, dan bertumbuh pelan di channel YouTube kami.',
+        takeaways: [
+          'Media sosial hanya menampilkan cuplikan terbaik orang lain, bukan proses jatuh-bangunnya.',
+          'Mengakui rasa lelah bukan tanda kelemahan, melainkan sinyal jujur dari tubuh dan pikiran.',
+          'Fokus pada kemajuan 1% milik sendiri jauh lebih menenangkan daripada mengejar standar publik.'
+        ]
+      },
+      {
+        title: 'Ep 2. Seni Istirahat Tanpa Rasa Bersalah',
+        desc: 'Pelajari cara melepas tekanan produktivitas berlebih dan memberi ruang pulih bagi pikiranmu.',
+        takeaways: [
+          'Istirahat adalah kebutuhan biologis dan mental, bukan hadiah yang baru boleh diambil setelah habis tenaga.',
+          'Nilai dirimu sebagai manusia tidak ditentukan oleh seberapa panjang daftar tugas yang selesai hari ini.',
+          'Jeda 10 menit tanpa layar dapat menurunkan ketegangan sistem saraf secara signifikan.'
+        ]
+      }
+    ];
+
+    const ARCHETYPES = {
+      overanalyzer: {
+        name: 'The Thoughtful Over-Analyzer',
+        tagline: 'Peka, teliti, namun sering terjebak memikirkan segala kemungkinan sebelum melangkah.',
+        desc: 'Otakmu bekerja keras melindungi diri dari kesalahan dengan menganalisis semua skenario. Kamu sangat peduli pada kualitas, tapi kadang lupa memberi ruang tenang untuk dirimu sendiri.',
+        superpower: 'Kekuatan Tersembunyi: Perencanaan Matang & Empati Tinggi',
+        reframes: [
+          {
+            old: 'Aku belum boleh mulai sebelum semuanya 100% sempurna.',
+            new: 'Langkah kecil yang selesai hari ini jauh lebih nyata daripada rencana sempurna yang hanya berputar di kepala.'
+          },
+          {
+            old: 'Kalau hasilnya kurang bagus, berarti aku gagal total.',
+            new: 'Hasil yang belum sesuai harapan hanyalah umpan balik untuk belajar, bukan vonis atas kemampuanku.'
+          },
+          {
+            old: 'Semua kemungkinan buruk pasti akan terjadi padaku.',
+            new: 'Pikiran cemas hanyalah tebakan otak, bukan ramalan masa depan yang pasti terjadi.'
+          }
+        ]
+      },
+      sprinter: {
+        name: 'The Quiet Sprinter',
+        tagline: 'Terbiasa berlari cepat dan memikul banyak hal sendiri tanpa banyak mengeluh.',
+        desc: 'Kamu tangguh dan bisa diandalkan, namun sering merasa bersalah saat melambat. Tubuhmu butuh pengingat bahwa berhenti sejenak bukan berarti menyerah.',
+        superpower: 'Kekuatan Tersembunyi: Daya Juang & Kemandirian',
+        reframes: [
+          {
+            old: 'Kalau aku istirahat sekarang, aku bakal ketinggalan jauh.',
+            new: 'Istirahat terencana justru menjaga napasku tetap panjang agar tidak tumbang di tengah jalan.'
+          },
+          {
+            old: 'Aku harus bisa menyelesaikan semuanya sendirian.',
+            new: 'Meminta bantuan atau membagi beban adalah bentuk kedewasaan, bukan kelemahan.'
+          },
+          {
+            old: 'Hari yang tanpa pencapaian besar adalah hari yang sia-sia.',
+            new: 'Bertahan melewati hari yang berat dengan tenang sudah merupakan pencapaian yang layak dihargai.'
+          }
+        ]
+      },
+      comparer: {
+        name: 'The Horizon Comparer',
+        tagline: 'Punya mimpi besar, namun sering mengukur langkah sendiri dengan garis start orang lain.',
+        desc: 'Kamu mudah terinspirasi, tetapi algoritma media sosial sering mengubah inspirasi itu menjadi tekanan. Kamu butuh kembali ke kompas pribadimu.',
+        superpower: 'Kekuatan Tersembunyi: Visi Jauh & Kepekaan Tren',
+        reframes: [
+          {
+            old: 'Teman-teman seumuranku sudah jauh lebih sukses dariku.',
+            new: 'Setiap orang memulai dari titik dan privilese yang berbeda; aku sedang bertumbuh sesuai musimku.'
+          },
+          {
+            old: 'Kalau tidak terlihat sibuk dan keren, aku tidak berharga.',
+            new: 'Pertumbuhan paling bermakna sering terjadi dalam diam tanpa perlu validasi layar.'
+          },
+          {
+            old: 'Aku harus mengikuti jalur yang dianggap sukses oleh semua orang.',
+            new: 'Definisi cukup dan bahagia berhak kutentukan sendiri sesuai nilai hidupku.'
+          }
+        ]
+      },
+      pleaser: {
+        name: 'The Empathy Sponge',
+        tagline: 'Hangat dan selalu menjaga perasaan orang lain, kadang sampai lupa menjaga diri sendiri.',
+        desc: 'Kamu pandai membaca suasana dan membuat orang di sekitarmu nyaman. Tantanganmu adalah belajar berkata "tidak" tanpa merasa menjadi orang jahat.',
+        superpower: 'Kekuatan Tersembunyi: Kehangatan & Pendengar yang Baik',
+        reframes: [
+          {
+            old: 'Kalau aku menolak permintaan orang lain, mereka pasti kecewa.',
+            new: 'Menjaga batas energiku bukan tindakan egois, melainkan syarat agar aku tetap sehat.'
+          },
+          {
+            old: 'Perasaan semua orang di sekitarku adalah tanggung jawabku.',
+            new: 'Aku bisa peduli pada orang lain tanpa harus memikul beban emosional yang bukan milikku.'
+          },
+          {
+            old: 'Aku harus selalu terlihat ceria dan baik-baik saja.',
+            new: 'Aku berhak merasa lelah, sedih, dan jujur tentang kondisiku di ruang yang aman.'
+          }
+        ]
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        category: 'Situasi Malam Hari',
+        text: 'Saat sudah berbaring mau tidur setelah hari yang panjang, apa yang paling sering muncul di kepalamu?',
+        options: [
+          { text: 'Mengulang percakapan tadi siang dan memikirkan "tadi aku salah ngomong nggak ya?"', type: 'overanalyzer' },
+          { text: 'Menghitung daftar tugas besok sambil merasa hari ini masih kurang maksimal.', type: 'sprinter' },
+          { text: 'Scroll media sosial lalu tiba-tiba kepikiran soal pencapaian teman sebaya.', type: 'comparer' },
+          { text: 'Memikirkan apakah ada teman atau keluarga yang tadi kecewa sama sikapku.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Menghadapi Kesalahan',
+        text: 'Ketika sebuah rencana atau tugas tidak berjalan sesuai ekspektasi, reaksi pertamamu biasanya...',
+        options: [
+          { text: 'Menganalisis setiap detail kecil untuk mencari di mana letak kesalahanku.', type: 'overanalyzer' },
+          { text: 'Langsung memaksa diri kerja lebih keras lagi supaya cepat tertutup kekurangannya.', type: 'sprinter' },
+          { text: 'Merasa minder karena orang lain terlihat melakukannya dengan begitu mudah.', type: 'comparer' },
+          { text: 'Khawatir orang lain jadi repot atau kecewa gara-gara hasilnya kurang pas.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Waktu Luang',
+        text: 'Saat punya waktu kosong satu jam tanpa kewajiban apa pun, apa yang paling sering kamu rasakan?',
+        options: [
+          { text: 'Bingung memilih mau ngapain sampai akhirnya waktunya habis buat mikir.', type: 'overanalyzer' },
+          { text: 'Agak gelisah dan merasa bersalah karena tidak melakukan sesuatu yang "produktif".', type: 'sprinter' },
+          { text: 'Membuka ponsel dan membandingkan kegiatan akhir pekanku dengan orang lain.', type: 'comparer' },
+          { text: 'Mengecek chat untuk memastikan tidak ada yang butuh bantuanku saat ini.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Pengambilan Keputusan',
+        text: 'Saat harus memilih satu keputusan penting (kuliah, karier, atau proyek), tantangan terbesarnya adalah...',
+        options: [
+          { text: 'Takut salah pilih sehingga menunda keputusan terlalu lama.', type: 'overanalyzer' },
+          { text: 'Ingin cepat selesai dan langsung eksekusi meski energiku sudah menipis.', type: 'sprinter' },
+          { text: 'Ragu apakah pilihanku cukup membanggakan kalau dilihat orang lain.', type: 'comparer' },
+          { text: 'Terlalu mempertimbangkan pendapat orang sekitar dibanding keinginan sendiri.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Relasi & Komunikasi',
+        text: 'Ketika seseorang meminta bantuan di saat kamu sendiri sedang kelelahan, kamu cenderung...',
+        options: [
+          { text: 'Mikir panjang alasan penolakan yang paling sopan sampai akhirnya tetap mengiyakan.', type: 'overanalyzer' },
+          { text: 'Tetap mengiyakan karena terbiasa merasa "aku pasti kuat menghandle semuanya".', type: 'sprinter' },
+          { text: 'Mengiyakan supaya tidak terlihat kalah mampu dibanding rekan lainnya.', type: 'comparer' },
+          { text: 'Langsung bilang "iya" demi menjaga hubungan baik meski jadwalku berantakan.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Media Sosial',
+        text: 'Setelah 20 menit membuka media sosial, perasaan apa yang paling sering tertinggal?',
+        options: [
+          { text: 'Kepala terasa penuh informasi dan jadi overthinking soal masa depan.', type: 'overanalyzer' },
+          { text: 'Merasa harus segera bikin target baru biar nggak kalah cepat.', type: 'sprinter' },
+          { text: 'Merasa langkah hidupku berjalan paling lambat dibanding orang lain.', type: 'comparer' },
+          { text: 'Merasa tidak enak kalau belum membalas pesan atau komentar orang.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Energi Tubuh',
+        text: 'Tanda paling jelas kalau mentalmu sedang butuh jeda adalah...',
+        options: [
+          { text: 'Susah fokus karena pikiran bercabang ke puluhan skenario sekaligus.', type: 'overanalyzer' },
+          { text: 'Bahu tegang dan mudah kesal pada hal kecil karena terus memaksakan diri.', type: 'sprinter' },
+          { text: 'Kehilangan semangat pada hal yang tadinya kusukai karena merasa kurang.', type: 'comparer' },
+          { text: 'Merasa kosong setelah seharian mendengarkan dan menolong orang lain.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Apresiasi Diri',
+        text: 'Saat berhasil menyelesaikan sesuatu yang cukup sulit, apa yang biasanya kamu lakukan?',
+        options: [
+          { text: 'Masih kepikiran bagian mana yang sebenarnya bisa dibuat lebih baik lagi.', type: 'overanalyzer' },
+          { text: 'Langsung mencoretnya dan bergegas mengejar target berikutnya tanpa jeda.', type: 'sprinter' },
+          { text: 'Merasa pencapaian itu biasa saja dibanding prestasi orang lain.', type: 'comparer' },
+          { text: 'Lebih fokus memastikan orang lain senang dengan hasilnya daripada merayakannya.', type: 'pleaser' }
+        ]
+      },
+      {
+        category: 'Harapan Saat Ini',
+        text: 'Jika boleh memilih satu hadiah untuk kesehatan mentalmu minggu ini, kamu paling ingin...',
+        options: [
+          { text: 'Pikiran yang lebih hening dan berani melangkah meski belum sempurna.', type: 'overanalyzer' },
+          { text: 'Izin untuk beristirahat penuh tanpa rasa bersalah sedikit pun.', type: 'sprinter' },
+          { text: 'Rasa cukup dan damai dengan ritme perjalanan hidupku sendiri.', type: 'comparer' },
+          { text: 'Keberanian memasang batasan sehat tanpa takut mengecewakan siapa pun.', type: 'pleaser' }
+        ]
+      }
+    ];
+
+    const JOURNAL_PROMPTS = [
+      [
+        'Hal kecil apa yang berhasil kamu selesaikan hari ini?',
+        'Bagaimana caramu menjaga dirimu hari ini?',
+        'Sikap baik apa yang kamu tunjukkan hari ini?'
+      ],
+      [
+        'Momen tenang apa yang sempat kamu nikmati hari ini?',
+        'Batasan sehat apa yang berhasil kamu pertahankan?',
+        'Hal sederhana apa yang membuatmu tersenyum hari ini?'
+      ],
+      [
+        'Rasa malas atau cemas apa yang berhasil kamu hadapi pelan-pelan?',
+        'Kebutuhan tubuh apa yang sudah kamu penuhi hari ini?',
+        'Pelajaran kecil apa yang kamu dapatkan dari hari ini?'
+      ]
+    ];
+
+    const QUEST_DAYS = [
+      { day: 1, title: 'Jeda Napas 60 Detik Tanpa Layar', desc: 'Letakkan ponselmu, tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik sebanyak 5 kali.', tag: 'Grounding' },
+      { day: 2, title: 'Detoks Perbandingan 2 Jam', desc: 'Mute atau istirahat sejenak dari akun media sosial yang sering memicu rasa tertinggal.', tag: 'Digital Hygiene' },
+      { day: 3, title: 'Satu Tugas Mikro Saja', desc: 'Pilih satu hal kecil yang tertunda selama 10 menit, lalu rayakan setelah selesai.', tag: 'Anti-Overthinking' },
+      { day: 4, title: 'Minum Air & Regangkan Bahu', desc: 'Penuhi satu botol air putih dan lakukan peregangan leher serta bahu selama 3 menit.', tag: 'Body Care' },
+      { day: 5, title: 'Latihan Berkata "Nanti Dulu"', desc: 'Tunda satu permintaan yang bukan prioritas mendesak demi menjaga energimu.', tag: 'Boundaries' },
+      { day: 6, title: 'Tulis 3 Hal yang Dibanggakan', desc: 'Buka tab Jurnal Pribadi dan catat tiga kemenangan kecilmu tanpa perlu validasi luar.', tag: 'Self-Appreciation' },
+      { day: 7, title: 'Tidur 30 Menit Lebih Awal', desc: 'Matikan notifikasi sebelum tidur dan beri tubuhmu waktu pemulihan yang layak.', tag: 'Deep Rest' }
+    ];
+
+    const PERSONA_TIPS = {
+      mahasiswa: [
+        { title: 'Teknik Mulai 5 Menit untuk Skripsi & Tugas', desc: 'Jangan tunggu mood sempurna. Buka dokumen dan tulis satu paragraf berantakan saja—otak akan jauh lebih ringan setelah memulai.', matchTypes: ['overanalyzer', 'sprinter'] },
+        { title: 'Puasa Timeline Kelulusan & Magang', desc: 'Setiap mahasiswa punya ritme semester dan kondisi keluarga berbeda. Fokus pada skill yang sedang kamu bangun minggu ini.', matchTypes: ['comparer'] },
+        { title: 'Berani Bilang "Kapasitasku Penuh" di Kepanitiaan', desc: 'Aktif organisasi itu baik, tapi kesehatan mentalmu bukan tumbal program kerja. Pilih maksimal dua komitmen utama.', matchTypes: ['pleaser', 'sprinter'] },
+        { title: 'Jadwalkan Jam Tutup Laptop', desc: 'Tetapkan batas jam malam berhenti mengerjakan tugas agar otak punya sinyal jelas kapan harus beristirahat.', matchTypes: ['overanalyzer', 'sprinter'] }
+      ],
+      creator: [
+        { title: 'Pisahkan Nilai Dirimu dari Angka Views', desc: 'Algoritma selalu berubah-ubah, tapi ketulusan karyamu tetap bernilai. Jangan jadikan grafik analitik sebagai penentu harga diri.', matchTypes: ['comparer', 'overanalyzer'] },
+        { title: 'Aturan "Cukup Bagus untuk Diunggah"', desc: 'Perfeksionisme sering membuat ide bagus hanya menumpuk di folder draft. Unggah versi terbaikmu hari ini, lalu evaluasi pelan-pelan.', matchTypes: ['overanalyzer'] },
+        { title: 'Hari Libur Tanpa Kamera & Konten', desc: 'Sisihkan minimal satu hari penuh dalam seminggu untuk menjalani hidup tanpa berpikir "ini bisa dijadiin konten apa ya?".', matchTypes: ['sprinter', 'comparer'] },
+        { title: 'Saring Komentar dengan Batas Sehat', desc: 'Kamu tidak wajib memuaskan semua penonton. Fokus pada audiens yang bertumbuh bersama pesan positifmu.', matchTypes: ['pleaser'] }
+      ],
+      pekerja: [
+        { title: 'Ritual Penutup Jam Kerja (Shutdown Ritual)', desc: 'Tulis 3 prioritas besok di catatan sebelum menutup laptop agar beban pekerjaan tidak ikut terbawa ke kasur.', matchTypes: ['overanalyzer', 'sprinter'] },
+        { title: 'Berhenti Mengukur Diri dari Kesibukan Rekan', desc: 'Lembur terus-menerus bukan satu-satunya ukuran dedikasi. Kerja yang berkelanjutan butuh energi yang terjaga.', matchTypes: ['comparer', 'sprinter'] },
+        { title: 'Komunikasi Ekspektasi dengan Jelas', desc: 'Saat beban tugas menumpuk, sampaikan urutan prioritas secara objektif daripada diam-diam memaksakan diri.', matchTypes: ['pleaser'] },
+        { title: 'Jeda Makan Siang Tanpa Gadget Kerja', desc: 'Gunakan 30 menit jam makan siang benar-benar untuk mengistirahatkan mata dan pikiran dari pesan kantor.', matchTypes: ['sprinter', 'overanalyzer'] }
+      ]
+    };
+
+    // ==================== STORAGE & INITIALIZATION ====================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        const merged = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+        if (!Array.isArray(merged.reviews) || merged.reviews.length === 0) {
+          merged.reviews = JSON.parse(JSON.stringify(SEED_REVIEWS));
+        }
+        return merged;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      syncAllUI();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, icon = '✨') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-zinc-900 text-white px-4 py-3 rounded-2xl shadow-lg border border-white/10 text-xs font-medium flex items-center gap-2.5 animate-pop';
+      toast.innerHTML = `<span class="text-base">${icon}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        if (sec.id === `tab-${tabId}`) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-pill px-4 py-1.5 rounded-full text-sm font-semibold bg-zinc-900 text-white shadow-xs transition-all flex items-center gap-1.5';
+        } else {
+          btn.className = 'nav-pill px-4 py-1.5 rounded-full text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/70 transition-all flex items-center gap-1.5';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-zinc-900', 'text-white');
+          btn.classList.remove('text-zinc-600');
+        } else {
+          btn.classList.remove('bg-zinc-900', 'text-white');
+          btn.classList.add('text-zinc-600');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== 1. BERANDA & VIDEO ====================
+    function selectMood(moodKey) {
+      state.mood = moodKey;
+      saveState();
+      showToast('Ruang Ruda disesuaikan dengan perasaanmu hari ini', '🌿');
+    }
+
+    function switchVideo(index) {
+      state.videoIndex = index;
+      saveState();
+    }
+
+    function toggleVideoTakeaway(idx) {
+      const vIdx = state.videoIndex || 0;
+      if (!state.videoTakeaways[vIdx]) state.videoTakeaways[vIdx] = [];
+      const arr = state.videoTakeaways[vIdx];
+      const pos = arr.indexOf(idx);
+      if (pos === -1) {
+        arr.push(idx);
+      } else {
+        arr.splice(pos, 1);
+      }
+      saveState();
+    }
+
+    function sendTakeawayToJournal() {
+      const vIdx = state.videoIndex || 0;
+      const selected = state.videoTakeaways[vIdx] || [];
+      const ep = VIDEO_EPISODES[vIdx];
+      if (selected.length === 0) {
+        showToast('Centang minimal 1 poin refleksi video terlebih dahulu', '💡');
+        return;
+      }
+      const chosenTexts = selected.map(i => ep.takeaways[i]);
+      const items = [
+        chosenTexts[0] || 'Menyempatkan waktu belajar memahami isi kepalaku.',
+        chosenTexts[1] || 'Memberi ruang jeda untuk diriku sendiri hari ini.',
+        chosenTexts[2] || 'Memilih bertumbuh pelan tanpa membandingkan diri.'
+      ];
+      state.journals.unshift({
+        id: 'j-' + Date.now(),
+        date: new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+        items
+      });
+      saveState();
+      showToast('Poin refleksi berhasil disimpan ke Jurnal Pribadi!', '✍️');
+      switchTab('jurnal');
+    }
+
+    function renderVideoSection() {
+      const vIdx = state.videoIndex || 0;
+      const ep = VIDEO_EPISODES[vIdx] || VIDEO_EPISODES[0];
+      const selected = state.videoTakeaways[vIdx] || [];
+
+      const btn0 = document.getElementById('vid-btn-0');
+      const btn1 = document.getElementById('vid-btn-1');
+      if (btn0 && btn1) {
+        btn0.className = vIdx === 0
+          ? 'vid-switch-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all'
+          : 'vid-switch-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all';
+        btn1.className = vIdx === 1
+          ? 'vid-switch-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all'
+          : 'vid-switch-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all';
+      }
+
+      const titleEl = document.getElementById('edu-video-card-title');
+      const descEl = document.getElementById('edu-video-card-desc');
+      if (titleEl) titleEl.textContent = ep.title;
+      if (descEl) descEl.textContent = ep.desc;
+
+      const counterEl = document.getElementById('takeaway-counter');
+      if (counterEl) counterEl.textContent = `${selected.length}/3 dicentang`;
+
+      const listEl = document.getElementById('video-takeaways-list');
+      if (listEl) {
+        listEl.innerHTML = ep.takeaways.map((text, idx) => {
+          const isChecked = selected.includes(idx);
+          return `
+            <button type="button" onclick="toggleVideoTakeaway(${idx})" class="check-pop w-full text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 ${isChecked ? 'bg-emerald-50/90 border-emerald-300 text-zinc-900' : 'bg-white border-zinc-200/80 text-zinc-700 hover:bg-zinc-50'}">
+              <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs shrink-0 mt-0.5 ${isChecked ? 'bg-emerald-600 text-white' : 'border border-zinc-300 bg-white'}">
+                ${isChecked ? '✓' : ''}
+              </span>
+              <span class="text-xs leading-relaxed">${escapeHtml(text)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderBeranda() {
+      // Mood Buttons & Response
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        if (btn.dataset.mood === state.mood) {
+          btn.classList.add('ring-2', 'ring-purple-500', 'bg-white');
+        } else {
+          btn.classList.remove('ring-2', 'ring-purple-500', 'bg-white');
+        }
+      });
+
+      const moodBox = document.getElementById('mood-response-box');
+      if (state.mood && MOOD_CONTENT[state.mood] && moodBox) {
+        const info = MOOD_CONTENT[state.mood];
+        moodBox.classList.remove('hidden');
+        document.getElementById('mood-badge').textContent = info.badge;
+        document.getElementById('mood-message').textContent = info.message;
+        const cta = document.getElementById('mood-cta-btn');
+        cta.textContent = info.cta;
+        cta.onclick = () => switchTab(info.targetTab);
+      } else if (moodBox) {
+        moodBox.classList.add('hidden');
+      }
+
+      // Archetype Banner
+      const archBanner = document.getElementById('beranda-archetype-banner');
+      const polaBadge = document.getElementById('nav-badge-pola');
+      const homePolaStatus = document.getElementById('home-card-pola-status');
+      if (state.archetype && ARCHETYPES[state.archetype]) {
+        const arch = ARCHETYPES[state.archetype];
+        if (archBanner) {
+          archBanner.classList.remove('hidden');
+          document.getElementById('beranda-archetype-title').textContent = arch.name;
+        }
+        if (polaBadge) polaBadge.classList.remove('hidden');
+        if (homePolaStatus) {
+          homePolaStatus.textContent = arch.name.replace('The ', '');
+          homePolaStatus.className = 'text-xs font-semibold text-purple-800 bg-purple-100 px-2.5 py-1 rounded-full';
+        }
+      } else {
+        if (archBanner) archBanner.classList.add('hidden');
+        if (polaBadge) polaBadge.classList.add('hidden');
+        if (homePolaStatus) {
+          homePolaStatus.textContent = 'Belum dicek';
+          homePolaStatus.className = 'text-xs font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full';
+        }
+      }
+
+      // Home Summary Counters
+      document.getElementById('home-card-reframe-status').textContent = `${state.reframes.length} perspektif`;
+      document.getElementById('home-card-quest-status').textContent = `${state.questCompleted.length}/7 hari`;
+
+      // Home Reviews Preview (Latest 3)
+      const reviews = state.reviews || SEED_REVIEWS;
+      const homeRevCount = document.getElementById('home-review-count');
+      if (homeRevCount) homeRevCount.textContent = reviews.length;
+
+      const homeRevGrid = document.getElementById('home-reviews-preview');
+      if (homeRevGrid) {
+        homeRevGrid.innerHTML = reviews.slice(0, 3).map(rev => `
+          <div class="rounded-2xl bg-white/80 border border-zinc-200/80 p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100/80 text-purple-800">${escapeHtml(rev.category)}</span>
+                <span class="text-xs font-semibold text-amber-500">${'★'.repeat(rev.rating)}</span>
+              </div>
+              <p class="text-xs text-zinc-700 leading-relaxed line-clamp-3">“${escapeHtml(rev.text)}”</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-zinc-200/60 text-[11px] text-zinc-500">
+              <span class="font-semibold text-zinc-800">${escapeHtml(rev.name)}</span>
+              <span>${escapeHtml(rev.role)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderVideoSection();
+    }
+
+    // ==================== 2. CEK POLA DIRI (QUIZ) ====================
+    function selectQuizOption(typeKey) {
+      state.quizAnswers[state.quizStep] = typeKey;
+      if (state.quizStep < QUIZ_QUESTIONS.length - 1) {
+        state.quizStep += 1;
+        saveState();
+      } else {
+        calculateArchetypeResult();
+      }
+    }
+
+    function prevQuestion() {
+      if (state.quizStep > 0) {
+        state.quizStep -= 1;
+        saveState();
+      }
+    }
+
+    function calculateArchetypeResult() {
+      const counts = { overanalyzer: 0, sprinter: 0, comparer: 0, pleaser: 0 };
+      Object.values(state.quizAnswers).forEach(t => {
+        if (counts[t] !== undefined) counts[t] += 1;
+      });
+      let topType = 'overanalyzer';
+      let maxVal = -1;
+      Object.entries(counts).forEach(([k, v]) => {
+        if (v > maxVal) {
+          maxVal = v;
+          topType = k;
+        }
+      });
+      state.patternScores = counts;
+      state.archetype = topType;
+      saveState();
+      showToast('Peta pola dirimu selesai dipetakan!', '🪞');
+    }
+
+    function retakeQuiz() {
+      state.quizAnswers = {};
+      state.quizStep = 0;
+      state.archetype = null;
+      state.patternScores = null;
+      saveState();
+    }
+
+    function renderQuiz() {
+      const activeView = document.getElementById('quiz-active-view');
+      const resultView = document.getElementById('quiz-result-view');
+      const progressBadge = document.getElementById('quiz-progress-badge');
+      if (!activeView || !resultView) return;
+
+      if (state.archetype && ARCHETYPES[state.archetype]) {
+        activeView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+        if (progressBadge) progressBadge.textContent = 'Pemetaan Selesai ✓';
+
+        const arch = ARCHETYPES[state.archetype];
+        document.getElementById('result-archetype-name').textContent = arch.name;
+        document.getElementById('result-archetype-tagline').textContent = arch.tagline;
+        document.getElementById('result-archetype-desc').textContent = arch.desc;
+        document.getElementById('result-superpower').textContent = arch.superpower;
+
+        const scores = state.patternScores || { overanalyzer: 3, sprinter: 2, comparer: 2, pleaser: 2 };
+        const labels = [
+          { key: 'overanalyzer', label: 'Analisis & Kehati-hatian', color: 'bg-purple-400' },
+          { key: 'sprinter', label: 'Dorongan Produktivitas', color: 'bg-amber-400' },
+          { key: 'comparer', label: 'Kepekaan Sosial & Tren', color: 'bg-sky-400' },
+          { key: 'pleaser', label: 'Empati & Harmoni Relasi', color: 'bg-emerald-400' }
+        ];
+        document.getElementById('result-pattern-bars').innerHTML = labels.map(item => {
+          const val = scores[item.key] || 0;
+          const pct = Math.max(12, Math.round((val / 9) * 100));
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-zinc-200">${item.label}</span>
+                <span class="text-zinc-400">${val}/9 situasi</span>
+              </div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full ${item.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      activeView.classList.remove('hidden');
+      resultView.classList.add('hidden');
+
+      const step = Math.min(state.quizStep || 0, QUIZ_QUESTIONS.length - 1);
+      const q = QUIZ_QUESTIONS[step];
+      if (progressBadge) progressBadge.innerHTML = `Pertanyaan <span id="quiz-current-num">${step + 1}</span> dari ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.round(((step + 1) / QUIZ_QUESTIONS.length) * 100)}%`;
+      document.getElementById('quiz-category-tag').textContent = q.category;
+      document.getElementById('quiz-question-text').textContent = q.text;
+
+      const prevBtn = document.getElementById('quiz-prev-btn');
+      if (prevBtn) prevBtn.disabled = step === 0;
+
+      const chosen = state.quizAnswers[step];
+      document.getElementById('quiz-options-container').innerHTML = q.options.map((opt, idx) => {
+        const isSelected = chosen === opt.type;
+        return `
+          <button type="button" onclick="selectQuizOption('${opt.type}')" class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 ${isSelected ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-white/85 hover:bg-white text-zinc-800 border-zinc-200/90'}">
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${isSelected ? 'bg-emerald-400 text-zinc-950' : 'bg-zinc-100 text-zinc-600'}">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <span class="text-sm font-medium leading-snug">${escapeHtml(opt.text)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== 3. UBAH POLA PIKIR (REFRAME STUDIO) ====================
+    function loadReframePreset(idx) {
+      const archKey = state.archetype && ARCHETYPES[state.archetype] ? state.archetype : 'overanalyzer';
+      const item = ARCHETYPES[archKey].reframes[idx];
+      if (!item) return;
+      document.getElementById('old-thought-input').value = item.old;
+      document.getElementById('new-thought-input').value = '';
+      showToast('Pikiran lama dimuat. Coba tulis ulang atau klik Hancurkan & Ubah!', '🪄');
+    }
+
+    function suggestReframeHelper() {
+      const oldInput = document.getElementById('old-thought-input');
+      const newInput = document.getElementById('new-thought-input');
+      const oldVal = oldInput.value.trim();
+
+      const archKey = state.archetype && ARCHETYPES[state.archetype] ? state.archetype : 'overanalyzer';
+      const presets = ARCHETYPES[archKey].reframes;
+      const matched = presets.find(p => p.old.toLowerCase() === oldVal.toLowerCase());
+
+      if (matched) {
+        newInput.value = matched.new;
+      } else if (oldVal) {
+        newInput.value = `Aku sedang belajar untuk tidak menghakimi diriku sendiri. Pikiran "${oldVal}" hanyalah rasa lelah sesaat, dan aku tetap berhak melangkah pelan.`;
+      } else {
+        oldInput.value = presets[0].old;
+        newInput.value = presets[0].new;
+      }
+      showToast('Kalimat perspektif baru disiapkan!', '🌱');
+    }
+
+    function shredAndTransform() {
+      const oldCard = document.getElementById('old-thought-card');
+      const oldInput = document.getElementById('old-thought-input');
+      const newInput = document.getElementById('new-thought-input');
+
+      if (!oldInput.value.trim()) {
+        showToast('Tulis atau pilih pikiran lama terlebih dahulu', '✍️');
+        return;
+      }
+
+      if (!newInput.value.trim()) {
+        suggestReframeHelper();
+      }
+
+      oldCard.classList.add('animate-shred');
+      setTimeout(() => {
+        oldCard.classList.remove('animate-shred');
+        showToast('Pikiran lama dilepaskan! Sekarang simpan perspektif barumu.', '✂️');
+      }, 650);
+    }
+
+    function saveReframeCard() {
+      const oldInput = document.getElementById('old-thought-input');
+      const newInput = document.getElementById('new-thought-input');
+      const oldText = oldInput.value.trim();
+      const newText = newInput.value.trim();
+
+      if (!oldText || !newText) {
+        showToast('Lengkapi kolom pikiran lama dan pikiran baru terlebih dahulu', '💡');
+        return;
+      }
+
+      state.reframes.unshift({
+        id: 'ref-' + Date.now(),
+        oldText,
+        newText,
+        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+      });
+
+      oldInput.value = '';
+      newInput.value = '';
+      saveState();
+      showToast('Perspektif baru tersimpan ke koleksimu!', '🌱');
+    }
+
+    function deleteReframeCard(id) {
+      state.reframes = state.reframes.filter(r => r.id !== id);
+      saveState();
+      showToast('Kartu perspektif dihapus', '🗑️');
+    }
+
+    function renderReframe() {
+      const archKey = state.archetype && ARCHETYPES[state.archetype] ? state.archetype : 'overanalyzer';
+      const arch = ARCHETYPES[archKey];
+
+      const titleEl = document.getElementById('reframe-suggestion-title');
+      if (titleEl) {
+        titleEl.textContent = state.archetype
+          ? `Pikiran Otomatis Khas ${arch.name}:`
+          : 'Contoh Pikiran Otomatis untuk Diubah:';
+      }
+
+      const chipsEl = document.getElementById('reframe-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = arch.reframes.map((item, idx) => `
+          <button type="button" onclick="loadReframePreset(${idx})" class="text-left text-xs px-3 py-2 rounded-xl bg-white hover:bg-purple-100/70 text-zinc-800 border border-purple-200/80 transition-colors">
+            “${escapeHtml(item.old)}”
+          </button>
+        `).join('');
+      }
+
+      document.getElementById('reframe-count-label').textContent = `${state.reframes.length} kartu tersimpan`;
+      const grid = document.getElementById('reframe-collection-grid');
+      if (!grid) return;
+
+      if (state.reframes.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-1.5">
+            <div class="text-2xl">🪄</div>
+            <p class="text-sm font-semibold text-zinc-800">Belum ada perspektif baru tersimpan</p>
+            <p class="text-xs text-zinc-500">Pilih salah satu contoh pikiran di atas atau tulis kalimatmu sendiri lalu simpan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.reframes.map(item => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-100 text-xs text-rose-800 line-through opacity-80">
+              ${escapeHtml(item.oldText)}
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-sm font-medium text-zinc-900">
+              🌱 ${escapeHtml(item.newText)}
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-zinc-200/60 text-[11px] text-zinc-500">
+            <span>${escapeHtml(item.date)}</span>
+            <button onclick="deleteReframeCard('${item.id}')" class="text-zinc-400 hover:text-rose-600 transition-colors">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 4. JURNAL PRIBADI ====================
+    let promptSetIdx = 0;
+    function rotateJournalPrompts() {
+      promptSetIdx = (promptSetIdx + 1) % JOURNAL_PROMPTS.length;
+      const set = JOURNAL_PROMPTS[promptSetIdx];
+      document.getElementById('prompt-hint-1').textContent = `Pemantik: ${set[0]}`;
+      document.getElementById('prompt-hint-2').textContent = `Pemantik: ${set[1]}`;
+      document.getElementById('prompt-hint-3').textContent = `Pemantik: ${set[2]}`;
+    }
+
+    function saveJournalEntry(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('pride-1').value.trim();
+      const p2 = document.getElementById('pride-2').value.trim();
+      const p3 = document.getElementById('pride-3').value.trim();
+      if (!p1 || !p2 || !p3) return;
+
+      state.journals.unshift({
+        id: 'j-' + Date.now(),
+        date: new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+        items: [p1, p2, p3]
+      });
+
+      document.getElementById('pride-1').value = '';
+      document.getElementById('pride-2').value = '';
+      document.getElementById('pride-3').value = '';
+      saveState();
+      showToast('Catatan apresiasi dirimu tersimpan secara privat!', '🔒');
+    }
+
+    function deleteJournalEntry(id) {
+      state.journals = state.journals.filter(j => j.id !== id);
+      saveState();
+      showToast('Catatan jurnal dihapus', '🗑️');
+    }
+
+    function renderJournal() {
+      const dateEl = document.getElementById('journal-today-date');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      document.getElementById('journal-archive-count').textContent = `${state.journals.length} catatan pribadi`;
+
+      const listEl = document.getElementById('journal-archive-list');
+      if (!listEl) return;
+
+      if (state.journals.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-1.5">
+            <div class="text-2xl">📔</div>
+            <p class="text-sm font-semibold text-zinc-800">Arsip jurnalmu masih kosong</p>
+            <p class="text-xs text-zinc-500">Mulai tulis 3 hal kecil yang kamu banggakan hari ini di formulir atas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.journals.map(entry => `
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs text-zinc-500">
+              <span class="font-semibold text-zinc-700">${escapeHtml(entry.date)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 text-[10px] font-semibold">Privat</span>
+            </div>
+            <ul class="space-y-2">
+              ${entry.items.map((it, i) => `
+                <li class="text-sm text-zinc-800 flex items-start gap-2">
+                  <span class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800 shrink-0 mt-0.5">${i + 1}</span>
+                  <span>${escapeHtml(it)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          <div class="flex items-center justify-end pt-2 border-t border-zinc-200/60">
+            <button onclick="deleteJournalEntry('${entry.id}')" class="text-[11px] text-zinc-400 hover:text-rose-600 transition-colors">Hapus Catatan</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== 5. TANTANGAN 7 HARI ====================
+    function toggleQuestDay(dayNum) {
+      const idx = state.questCompleted.indexOf(dayNum);
+      if (idx === -1) {
+        state.questCompleted.push(dayNum);
+        showToast(`Hari ke-${dayNum} selesai! Langkah kecil yang berarti.`, '🌱');
+      } else {
+        state.questCompleted.splice(idx, 1);
+      }
+      saveState();
+    }
+
+    function renderQuest() {
+      const doneCount = state.questCompleted.length;
+      document.getElementById('quest-done-count').textContent = doneCount;
+      document.getElementById('quest-progress-bar').style.width = `${Math.round((doneCount / 7) * 100)}%`;
+
+      const personalBanner = document.getElementById('quest-personal-banner');
+      if (state.archetype && ARCHETYPES[state.archetype] && personalBanner) {
+        personalBanner.classList.remove('hidden');
+        document.getElementById('quest-personal-text').textContent =
+          `Diselaraskan untuk pola ${ARCHETYPES[state.archetype].name}: fokus pada ritme pelan tanpa tuntutan sempurna.`;
+      } else if (personalBanner) {
+        personalBanner.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('quest-days-list');
+      if (!listEl) return;
+
+      listEl.innerHTML = QUEST_DAYS.map(q => {
+        const isDone = state.questCompleted.includes(q.day);
+        return `
+          <button type="button" onclick="toggleQuestDay(${q.day})" class="check-pop w-full text-left p-4 sm:p-5 rounded-2xl border transition-all flex items-start sm:items-center justify-between gap-4 ${isDone ? 'bg-emerald-50/90 border-emerald-300' : 'bg-white/85 hover:bg-white border-zinc-200/80'}">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 sm:mt-0 ${isDone ? 'bg-emerald-600 text-white' : 'border border-zinc-300 bg-white text-zinc-500'}">
+                ${isDone ? '✓' : q.day}
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-display font-bold text-sm sm:text-base ${isDone ? 'line-through text-zinc-500' : 'text-zinc-900'}">Hari ${q.day}: ${escapeHtml(q.title)}</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">${escapeHtml(q.tag)}</span>
+                </div>
+                <p class="text-xs text-zinc-600 mt-1">${escapeHtml(q.desc)}</p>
+              </div>
+            </div>
+            <span class="text-xs font-semibold shrink-0 ${isDone ? 'text-emerald-700' : 'text-zinc-400'}">
+              ${isDone ? 'Selesai' : 'Tandai'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== 6. TIPS SESUAI KAMU ====================
+    function selectPersona(personaKey) {
+      state.selectedPersona = personaKey;
+      saveState();
+    }
+
+    function renderTips() {
+      const persona = state.selectedPersona || 'mahasiswa';
+      document.querySelectorAll('.persona-btn').forEach(btn => {
+        if (btn.dataset.persona === persona) {
+          btn.className = 'persona-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 text-white transition-all';
+        } else {
+          btn.className = 'persona-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-zinc-600 hover:text-zinc-900 transition-all';
+        }
+      });
+
+      const noticeBadge = document.getElementById('tips-notice-badge');
+      const noticeDesc = document.getElementById('tips-notice-desc');
+      const gotoBtn = document.getElementById('tips-goto-quiz-btn');
+
+      if (state.archetype && ARCHETYPES[state.archetype]) {
+        const arch = ARCHETYPES[state.archetype];
+        noticeBadge.textContent = `✨ Disorot Khusus untuk ${arch.name}`;
+        noticeDesc.textContent = 'Kartu dengan label "Cocok dengan Polamu" diprioritaskan berdasarkan hasil Cek Pola Dirimu.';
+        gotoBtn.classList.add('hidden');
+      } else {
+        noticeBadge.textContent = '💡 Tips Umum Terkurasi';
+        noticeDesc.textContent = 'Isi "Cek Pola Diri" agar sistem menyoroti tips yang paling cocok dengan jebakan pikirmu.';
+        gotoBtn.classList.remove('hidden');
+      }
+
+      const tips = PERSONA_TIPS[persona] || PERSONA_TIPS.mahasiswa;
+      const grid = document.getElementById('tips-cards-grid');
+      if (!grid) return;
+
+      grid.innerHTML = tips.map(tip => {
+        const isMatch = state.archetype && tip.matchTypes.includes(state.archetype);
+        return `
+          <div class="glass-card rounded-2xl p-5 space-y-2.5 ${isMatch ? 'ring-2 ring-purple-400/80 bg-white/90' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Strategi Praktis</span>
+              ${isMatch ? '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800">✨ Cocok dengan Polamu</span>' : ''}
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-zinc-900">${escapeHtml(tip.title)}</h3>
+            <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">${escapeHtml(tip.desc)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 7. ULASAN & MASUKAN PENGGUNA ====================
+    function selectReviewRating(ratingVal, labelText) {
+      selectedReviewRating = ratingVal;
+      selectedReviewMoodLabel = labelText;
+
+      document.querySelectorAll('.rating-choice-btn').forEach(btn => {
+        if (btn.textContent.includes(labelText)) {
+          btn.className = 'rating-choice-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white border border-zinc-900 transition-all';
+        } else {
+          btn.className = 'rating-choice-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/85 text-zinc-700 border border-zinc-200 hover:bg-white transition-all';
+        }
+      });
+    }
+
+    function submitUserReview(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('review-name');
+      const roleSelect = document.getElementById('review-role');
+      const categorySelect = document.getElementById('review-category');
+      const textInput = document.getElementById('review-text');
+
+      const textVal = textInput.value.trim();
+      if (!textVal) return;
+
+      const nameVal = nameInput.value.trim() || 'Anonim';
+      const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      const newReview = {
+        id: 'user-' + Date.now(),
+        name: nameVal,
+        role: roleSelect.value,
+        category: categorySelect.value,
+        rating: selectedReviewRating,
+        moodLabel: selectedReviewMoodLabel,
+        text: textVal,
+        date: todayStr,
+        isUserOwned: true
+      };
+
+      state.reviews.unshift(newReview);
+      state.reviewFilter = 'Semua';
+
+      nameInput.value = '';
+      textInput.value = '';
+      saveState();
+      showToast('Terima kasih! Ulasan & saranmu berhasil ditambahkan.', '💬');
+    }
+
+    function deleteUserReview(id) {
+      state.reviews = state.reviews.filter(r => r.id !== id);
+      saveState();
+      showToast('Komentarmu telah dihapus', '🗑️');
+    }
+
+    function setReviewFilter(category) {
+      state.reviewFilter = category;
+      saveState();
+    }
+
+    function renderReviews() {
+      const reviews = state.reviews || SEED_REVIEWS;
+      const activeFilter = state.reviewFilter || 'Semua';
+
+      // Update Nav Badge & Stats
+      const navBadge = document.getElementById('nav-badge-ulasan');
+      if (navBadge) navBadge.textContent = reviews.length;
+
+      const totalStat = document.getElementById('reviews-total-stat');
+      if (totalStat) totalStat.textContent = reviews.length;
+
+      const avgStat = document.getElementById('reviews-avg-stat');
+      if (avgStat && reviews.length > 0) {
+        const sum = reviews.reduce((acc, r) => acc + (r.rating || 5), 0);
+        const avg = (sum / reviews.length).toFixed(1);
+        avgStat.textContent = `${avg} ★`;
+      }
+
+      // Filter Pills Styling
+      document.querySelectorAll('.rev-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === activeFilter) {
+          btn.className = 'rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-white transition-all';
+        } else {
+          btn.className = 'rev-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/80 text-zinc-700 border border-zinc-200 transition-all';
+        }
+      });
+
+      const filtered = activeFilter === 'Semua'
+        ? reviews
+        : reviews.filter(r => r.category === activeFilter);
+
+      const grid = document.getElementById('reviews-list-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-2">
+            <div class="text-2xl">💬</div>
+            <p class="text-sm font-semibold text-zinc-800">Belum ada komentar di kategori "${escapeHtml(activeFilter)}"</p>
+            <p class="text-xs text-zinc-500">Jadilah yang pertama membagikan ulasan atau ide di kategori ini!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const categoryBadgeColors = {
+        'Pengalaman Fitur': 'bg-purple-100 text-purple-800',
+        'Ide Fitur Baru': 'bg-amber-100 text-amber-800',
+        'Cerita Perubahan': 'bg-emerald-100 text-emerald-800'
+      };
+
+      grid.innerHTML = filtered.map(rev => {
+        const badgeClass = categoryBadgeColors[rev.category] || 'bg-zinc-100 text-zinc-700';
+        const initial = rev.name.charAt(0).toUpperCase();
+        return `
+          <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${rev.isUserOwned ? 'ring-2 ring-purple-300/80' : ''}">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-full bg-zinc-900 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+                    ${escapeHtml(initial)}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-sm text-zinc-900">${escapeHtml(rev.name)}</span>
+                      ${rev.isUserOwned ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Kamu</span>' : ''}
+                    </div>
+                    <span class="text-xs text-zinc-500">${escapeHtml(rev.role)} • ${escapeHtml(rev.date)}</span>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${badgeClass} shrink-0">${escapeHtml(rev.category)}</span>
+              </div>
+
+              <p class="text-sm text-zinc-800 leading-relaxed">“${escapeHtml(rev.text)}”</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-zinc-200/70 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="text-amber-500 tracking-tight">${'★'.repeat(rev.rating)}</span>
+                <span class="text-[11px] font-semibold text-zinc-600 bg-white/80 px-2 py-0.5 rounded-full border border-zinc-200/70">${escapeHtml(rev.moodLabel || 'Membantu')}</span>
+              </div>
+              ${rev.isUserOwned ? `<button onclick="deleteUserReview('${rev.id}')" class="text-[11px] text-zinc-400 hover:text-rose-600 transition-colors">Hapus</button>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== DEMO DATA & RESET CONTROLS ====================
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmResetData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      closeResetModal();
+      syncAllUI();
+      switchTab('beranda');
+      showToast('Semua data lokal telah dibersihkan', '🧹');
+    }
+
+    function loadDemoData() {
+      state = {
+        ...state,
+        mood: 'overthinking',
+        videoIndex: 0,
+        videoTakeaways: { 0: [0, 1], 1: [] },
+        quizAnswers: { 0: 'overanalyzer', 1: 'overanalyzer', 2: 'overanalyzer', 3: 'pleaser', 4: 'overanalyzer', 5: 'overanalyzer', 6: 'overanalyzer', 7: 'sprinter', 8: 'overanalyzer' },
+        quizStep: 8,
+        archetype: 'overanalyzer',
+        patternScores: { overanalyzer: 7, sprinter: 1, comparer: 0, pleaser: 1 },
+        reframes: [
+          {
+            id: 'demo-1',
+            oldText: 'Aku belum boleh mulai sebelum rencananya 100% sempurna.',
+            newText: 'Langkah kecil yang dimulai hari ini jauh lebih nyata daripada rencana sempurna yang hanya berputar di kepala.',
+            date: 'Hari ini'
+          }
+        ],
+        journals: [
+          {
+            id: 'demo-j1',
+            date: new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+            items: [
+              'Berhasil berhenti membandingkan progresku dengan timeline orang lain.',
+              'Minum air putih yang cukup dan istirahat 15 menit tanpa layar.',
+              'Berani mengakui rasa lelah tanpa menyalahkan diri sendiri.'
+            ]
+          }
+        ],
+        questCompleted: [1, 2],
+        selectedPersona: 'mahasiswa'
+      };
+      saveState();
+      showToast('Demo data dimuat! Jelajahi tiap tab untuk melihat keterhubungannya.', '✨');
+    }
+// ... existing code ... -->
+    function syncAllUI() {
+      renderBeranda();
+      renderQuiz();
+      renderReframe();
+      renderJournal();
+      renderQuest();
+      renderTips();
+      renderReviews();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAllUI();
+      switchTab(state.activeTab || 'beranda');
+    });
+  </script>
+</body>
+</html>
